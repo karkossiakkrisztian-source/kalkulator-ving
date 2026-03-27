@@ -1,0 +1,48 @@
+const display = document.getElementById('display');
+let currentInput = '';
+
+function appendToDisplay(value) {
+  if (value === '.' && currentInput.includes('.')) return; 
+  currentInput += value;
+  display.value = currentInput;
+}
+
+function clearDisplay() {
+  currentInput = '';
+  display.value = '';
+}
+
+function deleteLast() {
+  currentInput = currentInput.slice(0, -1);
+  display.value = currentInput;
+}
+
+function calculate() {
+  try {
+    let expression = currentInput.replace(/×/g, '*');
+    
+    const result = Function('"use strict"; return (' + expression + ')')();
+
+    if (!isFinite(result)) {
+      display.value = "Error";
+    } else {
+      currentInput = parseFloat(result.toFixed(8)).toString();
+      display.value = currentInput;
+    }
+  } catch (error) {
+    display.value = "Error";
+    currentInput = '';
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key >= '0' && e.key <= '9') appendToDisplay(e.key);
+  if (e.key === '.') appendToDisplay('.');
+  if (e.key === '+') appendToDisplay('+');
+  if (e.key === '-') appendToDisplay('-');
+  if (e.key === '*') appendToDisplay('*');
+  if (e.key === '/') appendToDisplay('/');
+  if (e.key === 'Enter' || e.key === '=') calculate();
+  if (e.key === 'Backspace') deleteLast();
+  if (e.key === 'Escape') clearDisplay();
+});
